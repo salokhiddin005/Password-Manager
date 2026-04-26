@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vault — Team Password Manager</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── Lock Screen ─────────────────────────────────── -->
+  <div id="view-lock" class="view active">
+    <div class="lock-card">
+      <div class="lock-logo">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span>Vault</span>
+      </div>
+      <p id="lock-tagline" class="lock-tagline">Your team's credentials, secured.</p>
+
+      <div id="lock-setup-hint" class="setup-hint hidden">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Choose a strong master password — it cannot be recovered if lost.
+      </div>
+
+      <form id="form-unlock">
+        <input id="input-master" type="password" class="input-field" placeholder="Master password" autocomplete="current-password" autofocus>
+        <button type="submit" class="btn-primary btn-full">Unlock</button>
+      </form>
+      <p id="unlock-error" class="error-msg hidden">Wrong password. Try again.</p>
+    </div>
+  </div>
+
+  <!-- ── App Shell ───────────────────────────────────── -->
+  <div id="app-shell" class="hidden">
+
+    <nav class="navbar">
+      <div class="nav-logo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Vault
+      </div>
+      <div class="nav-links">
+        <button class="nav-btn" data-view="view-vault">Credentials</button>
+        <button class="nav-btn" data-view="view-health">Health</button>
+        <button class="nav-btn" data-view="view-settings">Settings</button>
+      </div>
+      <button id="btn-lock" class="btn-lock">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        Lock
+      </button>
+    </nav>
+
+    <!-- Vault Overview -->
+    <div id="view-vault" class="view">
+      <div class="page-content">
+        <div class="page-header">
+          <div class="page-header-left">
+            <h1 class="page-title">Credentials</h1>
+            <span id="vault-count" class="vault-count"></span>
+          </div>
+          <button id="btn-add-cred" class="btn-primary">+ Add</button>
+        </div>
+        <div class="vault-toolbar">
+          <input id="search-input" type="search" class="input-field search-input" placeholder="Search by name, username, URL…">
+        </div>
+        <div id="tag-filter" class="tag-filter"></div>
+        <div id="credential-list" class="credential-list"></div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Form -->
+    <div id="view-form" class="view">
+      <div class="page-content page-content-narrow">
+        <div class="page-header">
+          <h1 id="form-title" class="page-title">New Credential</h1>
+          <button id="btn-cancel-form" class="btn-secondary">Cancel</button>
+        </div>
+
+        <form id="form-cred" class="cred-form">
+          <div class="form-group">
+            <label for="field-service">Service / Platform <span class="required">*</span></label>
+            <input id="field-service" type="text" class="input-field" placeholder="e.g. AWS, Salesforce, Slack" required>
+          </div>
+          <div class="form-group">
+            <label for="field-url">URL</label>
+            <input id="field-url" type="url" class="input-field" placeholder="https://…">
+          </div>
+          <div class="form-group">
+            <label for="field-username">Username / Email <span class="required">*</span></label>
+            <input id="field-username" type="text" class="input-field" placeholder="user@company.com" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label for="field-password">Password <span class="required">*</span></label>
+            <div class="password-input-wrap">
+              <input id="field-password" type="password" class="input-field" placeholder="Password" required autocomplete="new-password">
+              <button type="button" id="btn-toggle-pwd" class="btn-icon-inline" aria-label="Show password">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+              <button type="button" id="btn-generate" class="btn-icon-inline" title="Generate password">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              </button>
+            </div>
+            <div class="strength-wrap">
+              <div id="strength-bar" class="strength-bar"></div>
+              <span id="strength-label" class="strength-label"></span>
+            </div>
+          </div>
+
+          <!-- Password Generator Panel -->
+          <div id="generator-panel" class="generator-panel hidden">
+            <div class="gen-preview-row">
+              <input id="gen-preview" type="text" class="input-field gen-preview" readonly placeholder="Generated password">
+              <button type="button" id="gen-copy" class="btn-icon-inline" title="Copy to clipboard">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+              <button type="button" id="gen-refresh" class="btn-icon-inline" title="Regenerate">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              </button>
+            </div>
+            <div class="gen-controls">
+              <div class="gen-length-row">
+                <label for="gen-length">Length: <strong id="gen-length-val">16</strong></label>
+                <input id="gen-length" type="range" min="8" max="64" value="16">
+              </div>
+              <div class="gen-toggles">
+                <label class="toggle-label"><input id="gen-upper" type="checkbox" checked> Uppercase</label>
+                <label class="toggle-label"><input id="gen-numbers" type="checkbox" checked> Numbers</label>
+                <label class="toggle-label"><input id="gen-symbols" type="checkbox" checked> Symbols</label>
+              </div>
+            </div>
+            <button type="button" id="btn-use-generated" class="btn-primary btn-sm">Use This Password</button>
+          </div>
+
+          <div class="form-group">
+            <label for="field-tags">Tags <span class="field-hint">(comma separated — e.g. DevOps, Finance)</span></label>
+            <input id="field-tags" type="text" class="input-field" placeholder="DevOps, AWS, Production">
+          </div>
+          <div class="form-group">
+            <label for="field-notes">Notes</label>
+            <textarea id="field-notes" class="input-field textarea" rows="3" placeholder="Any additional context…"></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary">Save Credential</button>
+            <button type="button" id="btn-delete-cred" class="btn-danger hidden">Delete</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Health Dashboard -->
+    <div id="view-health" class="view">
+      <div class="page-content">
+        <div class="page-header">
+          <h1 class="page-title">Password Health</h1>
+        </div>
+        <div id="health-content"></div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div id="view-settings" class="view">
+      <div class="page-content page-content-narrow">
+        <div class="page-header">
+          <h1 class="page-title">Settings</h1>
+        </div>
+
+        <section class="settings-section">
+          <h2 class="settings-heading">Security</h2>
+          <div class="setting-row">
+            <div class="setting-info">
+              <div class="setting-label">Auto-lock after</div>
+              <div class="setting-sub">Lock the vault after inactivity</div>
+            </div>
+            <select id="setting-autolock" class="input-field select-inline">
+              <option value="5">5 minutes</option>
+              <option value="15" selected>15 minutes</option>
+              <option value="30">30 minutes</option>
+              <option value="60">1 hour</option>
+              <option value="0">Never</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="settings-section">
+          <h2 class="settings-heading">Change Master Password</h2>
+          <form id="form-change-pwd" class="cred-form">
+            <div class="form-group">
+              <label for="pwd-current">Current password</label>
+              <input id="pwd-current" type="password" class="input-field" autocomplete="current-password">
+            </div>
+            <div class="form-group">
+              <label for="pwd-new">New password</label>
+              <input id="pwd-new" type="password" class="input-field" autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label for="pwd-confirm">Confirm new password</label>
+              <input id="pwd-confirm" type="password" class="input-field" autocomplete="new-password">
+            </div>
+            <p id="pwd-change-error" class="error-msg hidden"></p>
+            <p id="pwd-change-success" class="success-msg hidden"></p>
+            <button type="submit" class="btn-primary">Update Password</button>
+          </form>
+        </section>
+
+        <section class="settings-section">
+          <h2 class="settings-heading">Data</h2>
+          <div class="data-actions">
+            <div class="data-action-row">
+              <div class="setting-info">
+                <div class="setting-label">Export vault</div>
+                <div class="setting-sub">Download an encrypted backup file</div>
+              </div>
+              <button id="btn-export" class="btn-secondary">Export</button>
+            </div>
+            <div class="data-action-row">
+              <div class="setting-info">
+                <div class="setting-label">Import vault</div>
+                <div class="setting-sub">Restore from a backup file</div>
+              </div>
+              <button id="btn-import" class="btn-secondary">Import</button>
+              <input id="import-file" type="file" accept=".json" class="hidden">
+            </div>
+            <div class="data-action-row danger-row">
+              <div class="setting-info">
+                <div class="setting-label">Clear vault</div>
+                <div class="setting-sub">Permanently delete all credentials</div>
+              </div>
+              <button id="btn-clear-vault" class="btn-danger">Clear</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+  </div><!-- /app-shell -->
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
