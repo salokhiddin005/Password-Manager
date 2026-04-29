@@ -1,0 +1,8 @@
+{
+  "github_repo": "https://github.com/salokhiddin005/Password-Manager",
+  "readme_status": "README includes clear setup and usage instructions.",
+  "deployed_link": "https://password-manager-puce-rho.vercel.app",
+  
+  "product_brief": "Vault is a secure, browser-based password manager designed for small teams and individuals who need a simple, private way to manage credentials. It encrypts all data client-side using AES-256-GCM, ensuring that sensitive information never leaves the user's device unprotected. The app solves the problem of password reuse, weak passwords, and credential sharing without relying on third-party servers. Version 2 could include multi-user collaboration, cloud sync, and mobile support.",
+  "next_steps": "With three more days, I would add multi-device sync using end-to-end encrypted cloud storage, implement biometric unlock for supported browsers, and enhance the audit dashboard with breach monitoring and password expiry alerts."
+}
